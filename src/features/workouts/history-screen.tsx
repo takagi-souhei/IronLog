@@ -205,10 +205,20 @@ export function HistoryScreen() {
   );
 
   function moveTraining(direction: "newer" | "older") {
-    const nextDay =
-      direction === "newer"
-        ? data.history.find((day) => day.date > selectedDate)
-        : data.history.find((day) => day.date < selectedDate);
+    const nextDay = data.history.reduce<WorkoutDayHistory | undefined>(
+      (closest, day) => {
+        const isCandidate =
+          direction === "newer"
+            ? day.date > selectedDate
+            : day.date < selectedDate;
+        if (!isCandidate) return closest;
+        if (!closest) return day;
+        return direction === "newer"
+          ? day.date < closest.date ? day : closest
+          : day.date > closest.date ? day : closest;
+      },
+      undefined,
+    );
     if (nextDay) setSelectedDate(nextDay.date);
   }
 
