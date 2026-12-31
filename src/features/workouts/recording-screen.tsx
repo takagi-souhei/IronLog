@@ -677,7 +677,7 @@ export function RecordingScreen() {
                               </button>
                             )}
                             <div className="set-step-buttons" aria-label="重量を変更">
-                              {[-10, -5, 5, 10].map((amount) => (
+                              {[-10, -2.5, 2.5, 10].map((amount) => (
                                 <button
                                   type="button"
                                   key={amount}
