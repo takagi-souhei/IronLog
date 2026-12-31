@@ -2,15 +2,18 @@ import { LOCAL_STORAGE_SCHEMA_VERSION } from "@/constants/training";
 import type {
   BodyWeightRecord,
   Exercise,
+  ExerciseNote,
   TrainingBackup,
   Workout,
   WorkoutExercise,
 } from "@/types";
 import {
   bodyWeightRepository,
+  exerciseNoteRepository,
   exerciseRepository,
   isBodyWeightRecord,
   isExerciseRecord,
+  isExerciseNoteRecord,
   isWorkoutRecord,
   STORAGE_KEYS,
   workoutRepository,
@@ -19,6 +22,7 @@ import type { StorageLike } from "./local-storage-repository";
 
 const BACKUP_KEYS = [
   STORAGE_KEYS.exercises,
+  STORAGE_KEYS.exerciseNotes,
   STORAGE_KEYS.workouts,
   STORAGE_KEYS.bodyWeightRecords,
   STORAGE_KEYS.settings,
@@ -169,6 +173,15 @@ function isStrictBodyWeightRecord(value: unknown): value is BodyWeightRecord {
   );
 }
 
+function isStrictExerciseNote(value: unknown): value is ExerciseNote {
+  const note = getObject(value);
+  return (
+    note !== undefined &&
+    hasOnlyKeys(note, ["id", "text"]) &&
+    isExerciseNoteRecord(value)
+  );
+}
+
 export function validateTrainingBackup(value: unknown): TrainingBackup {
   const backup = getObject(value);
   if (
@@ -178,6 +191,7 @@ export function validateTrainingBackup(value: unknown): TrainingBackup {
       "version",
       "exportedAt",
       "exercises",
+      "exerciseNotes",
       "workouts",
       "bodyWeightRecords",
       "settings",
@@ -205,6 +219,16 @@ export function validateTrainingBackup(value: unknown): TrainingBackup {
     throw new TypeError("バックアップ内の種目IDが重複しています。");
   }
 
+  const exerciseNotesValue =
+    backup.exerciseNotes === undefined ? [] : backup.exerciseNotes;
+  if (!isArrayOf(exerciseNotesValue, isStrictExerciseNote)) {
+    throw new TypeError("バックアップに不正な種目メモがあります。");
+  }
+  const exerciseNotes = exerciseNotesValue;
+  if (new Set(exerciseNotes.map((note) => note.id)).size !== exerciseNotes.length) {
+    throw new TypeError("バックアップ内の種目メモが重複しています。");
+  }
+
   const workoutsValue = backup.workouts;
   if (!isArrayOf(workoutsValue, (workout): workout is Workout =>
     isStrictWorkout(workout, exerciseIds))) {
@@ -229,6 +253,7 @@ export function validateTrainingBackup(value: unknown): TrainingBackup {
     version: 1,
     exportedAt: backup.exportedAt,
     exercises,
+    exerciseNotes,
     workouts,
     bodyWeightRecords,
     settings,
@@ -238,8 +263,9 @@ export function validateTrainingBackup(value: unknown): TrainingBackup {
 export class LocalStorageBackupRepository {
   async createBackup(): Promise<TrainingBackup> {
     const storage = getStorage();
-    const [exercises, workouts, bodyWeightRecords] = await Promise.all([
+    const [exercises, exerciseNotes, workouts, bodyWeightRecords] = await Promise.all([
       exerciseRepository.getAll(),
+      exerciseNoteRepository.getAll(),
       workoutRepository.getAll(),
       bodyWeightRepository.getAll(),
     ]);
@@ -261,6 +287,7 @@ export class LocalStorageBackupRepository {
       version: 1,
       exportedAt: new Date().toISOString(),
       exercises,
+      exerciseNotes,
       workouts,
       bodyWeightRecords,
       settings,
@@ -280,6 +307,13 @@ export class LocalStorageBackupRepository {
           schemaVersion: LOCAL_STORAGE_SCHEMA_VERSION,
           records: backup.exercises,
         } satisfies StoredCollection<Exercise>),
+      ],
+      [
+        STORAGE_KEYS.exerciseNotes,
+        JSON.stringify({
+          schemaVersion: LOCAL_STORAGE_SCHEMA_VERSION,
+          records: backup.exerciseNotes,
+        } satisfies StoredCollection<ExerciseNote>),
       ],
       [
         STORAGE_KEYS.workouts,

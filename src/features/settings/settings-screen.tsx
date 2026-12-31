@@ -45,7 +45,7 @@ export function SettingsScreen() {
     try {
       const backup = parseTrainingBackup(await file.text());
       const confirmed = window.confirm(
-        `このバックアップを復元すると、現在の種目・トレーニング履歴・体重履歴・設定情報が置き換わります。\n\n種目 ${backup.exercises.length}件、トレーニング ${backup.workouts.length}件、体重記録 ${backup.bodyWeightRecords.length}件を復元します。続行しますか？`,
+        `このバックアップを復元すると、現在の種目・種目メモ・トレーニング履歴・体重履歴・設定情報が置き換わります。\n\n種目 ${backup.exercises.length}件、メモ ${backup.exerciseNotes.length}件、トレーニング ${backup.workouts.length}件、体重記録 ${backup.bodyWeightRecords.length}件を復元します。続行しますか？`,
       );
       if (!confirmed) return;
       await restoreTrainingBackup(backup);
@@ -88,7 +88,7 @@ export function SettingsScreen() {
           </div>
         </div>
         <p className="backup-description">
-          種目、トレーニング履歴、体重履歴、設定情報をJSONファイルで保存・復元します。
+          種目、種目メモ、トレーニング履歴、体重履歴、設定情報をJSONファイルで保存・復元します。
           データはこの端末内に保存され、復元すると現在のデータは置き換わります。
         </p>
         <div className="backup-actions">

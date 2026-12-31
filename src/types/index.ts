@@ -5,6 +5,7 @@ export type {
   DateFilter,
   Exercise,
   ExerciseCategory,
+  ExerciseNote,
   ExerciseWeightUnit,
   Workout,
   WorkoutDraft,

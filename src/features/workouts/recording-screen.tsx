@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BottomNavigation } from "@/components/common/bottom-navigation";
+import { ExerciseNoteEditor } from "@/components/common/exercise-note-editor";
 import { WORKOUT_SET_LIMITS } from "@/constants/training";
 import {
   addExercise,
@@ -600,6 +601,7 @@ export function RecordingScreen() {
                         </span>
                       )}
                     </div>
+                    <ExerciseNoteEditor exerciseId={item.exerciseId} />
                   </div>
                   <button
                     className="icon-button"

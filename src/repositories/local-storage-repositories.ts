@@ -1,5 +1,6 @@
 import type {
   BodyWeightRecord,
+  ExerciseNote,
   Exercise,
   Workout,
   WorkoutExercise,
@@ -97,6 +98,17 @@ export function isBodyWeightRecord(value: unknown): value is BodyWeightRecord {
     isISODate(record.date) &&
     isFiniteNumber(record.weight) &&
     record.weight > 0
+  );
+}
+
+export function isExerciseNoteRecord(value: unknown): value is ExerciseNote {
+  if (typeof value !== "object" || value === null) return false;
+  const note = value as Partial<ExerciseNote>;
+  return (
+    isString(note.id) &&
+    note.id.length > 0 &&
+    isString(note.text) &&
+    Array.from(note.text).length <= 300
   );
 }
 
@@ -260,6 +272,7 @@ export const STORAGE_KEYS = {
   bodyWeightRecords: "ironlog:v2:body-weight-records",
   settings: "ironlog:v2:settings",
   workoutDraft: "ironlog:v2:workout-draft",
+  exerciseNotes: "ironlog:v2:exercise-notes",
 } as const;
 
 function storedCollection<T>(records: T[]): string {
@@ -352,6 +365,10 @@ export const bodyWeightRepository = new LocalStorageRepository(
   (record) => record.date,
   "ironlog:v1:body-weight-records",
   migrateLegacyBodyWeightRecords,
+);
+export const exerciseNoteRepository = new LocalStorageRepository(
+  STORAGE_KEYS.exerciseNotes,
+  isExerciseNoteRecord,
 );
 
 export async function ensureInitialExercises(): Promise<void> {

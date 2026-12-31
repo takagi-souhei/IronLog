@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BottomNavigation } from "@/components/common/bottom-navigation";
+import { ExerciseNoteEditor } from "@/components/common/exercise-note-editor";
 import { ProgressChart, type ProgressChartPoint } from "@/components/graph/progress-chart";
 import { filterGraphPoints, type GraphMetric, type GraphPeriod } from "@/services/workout-graph-service";
 import {
@@ -352,6 +353,10 @@ export function HistoryScreen() {
             </div>
             <p className="review-chart-hint">グラフの点を選択すると、その日の記録を表示</p>
           </section>
+
+          {selectedTab !== BODY_WEIGHT_TAB && selectedExercise && (
+            <ExerciseNoteEditor exerciseId={selectedExercise.id} />
+          )}
 
           <section className="review-training-panel panel" aria-labelledby="review-training-title">
             <header className="review-training-heading">

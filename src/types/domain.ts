@@ -52,6 +52,11 @@ export interface BodyWeightRecord {
   weight: number;
 }
 
+export interface ExerciseNote {
+  id: string;
+  text: string;
+}
+
 export type BackupJsonValue =
   | string
   | number
@@ -65,6 +70,7 @@ export interface TrainingBackup {
   version: 1;
   exportedAt: string;
   exercises: Exercise[];
+  exerciseNotes: ExerciseNote[];
   workouts: Workout[];
   bodyWeightRecords: BodyWeightRecord[];
   settings: { [key: string]: BackupJsonValue };
